@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小红书逐行编辑 · ABCD_ 五选一 · merge-confidence</title>
+<style>
+  :root{--bg:#fff8f6;--coral:#ff2741;--coral2:#ff6b6b;--ink:#1a1a1a;--mut:#8a8a8a;--line:#f0d9d4;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif;background:var(--bg);color:var(--ink);}
+  header{padding:18px 22px 6px;}
+  header h1{font-size:18px;margin:0 0 4px;}
+  header p{margin:0;color:var(--mut);font-size:13px;}
+  .wrap{display:flex;gap:22px;align-items:flex-start;padding:14px 22px 120px;}
+  .editor{flex:1;min-width:0;}
+  .side{width:392px;flex:none;position:sticky;top:14px;}
+  .block{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;}
+  .block .lab{font-size:12px;color:var(--coral);font-weight:600;margin-bottom:8px;letter-spacing:.04em;}
+  .opts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  .opt{border:1px solid var(--coral2);background:#fff;color:var(--coral);border-radius:999px;
+       padding:7px 14px;font-size:14px;cursor:pointer;line-height:1;min-width:38px;}
+  .opt.active{background:var(--coral);color:#fff;border-color:var(--coral);}
+  .opt-preview{list-style:none;margin:0 0 10px;padding:0;}
+  .opt-preview li{font-size:13px;color:var(--mut);padding:4px 0;border-top:1px dashed var(--line);}
+  .opt-preview li:first-child{border-top:none;}
+  textarea.edit{width:100%;min-height:60px;border:1px solid var(--line);border-radius:10px;
+       padding:10px;font:inherit;font-size:14px;resize:vertical;background:#fffdfc;}
+  .checkset{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;}
+  .checkset .lab{font-size:12px;color:var(--coral);font-weight:600;margin-bottom:8px;}
+  .checkset label{display:inline-block;margin:4px 8px 4px 0;font-size:13px;background:#fffdfc;
+       border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;}
+  /* phone preview */
+  .phone{background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:0 18px 40px rgba(255,39,65,.10);
+         padding:20px 18px;}
+  .phone .pv-title{font-size:16px;font-weight:700;margin:0 0 12px;white-space:pre-wrap;}
+  .phone .pv-body{font-size:14px;line-height:1.7;white-space:pre-wrap;margin:0 0 14px;}
+  .phone .pv-tags{font-size:13px;color:#2b6cb0;white-space:pre-wrap;}
+  .footbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,248,246,.96);
+       border-top:1px solid var(--line);padding:14px 22px;display:flex;justify-content:flex-end;gap:12px;backdrop-filter:blur(6px);}
+  #copyBtn{background:var(--coral);color:#fff;border:none;border-radius:12px;padding:13px 26px;
+       font-size:15px;font-weight:600;cursor:pointer;}
+  .hint{font-size:12px;color:var(--mut);align-self:center;margin-right:auto;}
+  @media(max-width:880px){.wrap{flex-direction:column-reverse}.side{width:100%;position:static}}
+</style>
+</head>
+<body>
+<header>
+  <h1>小红书逐行编辑 · ABCD_ 五选一</h1>
+  <p>每个决定都是 5 个选项：A 推荐 · B/C/D 三种不同角度 · E ⌨ 自己写。选 A–D 可微调，选 E 从头写。改完点右下角「复制改动 → prompt」，粘回新会话出最终版。</p>
+</header>
+
+<div class="wrap">
+  <div class="editor">
+
+    <!-- TITLE: ABCD_ single-choice -->
+    <div class="block" data-kind="title" data-label="标题"
+      data-opt-a="AI 写完的代码，看着都对，但我不敢直接交"
+      data-opt-b="我让 AI 干了一晚上活，第二天却不敢用"
+      data-opt-c="AI 帮我把活干完了，可我盯着屏幕不敢点「提交」"
+      data-opt-d="用 AI 做完的东西，到底敢不敢直接拿去交差？">
+      <div class="lab">标题 · 选 1</div>
+      <div class="opts">
+        <button class="opt active" data-opt="a">A</button>
+        <button class="opt" data-opt="b">B</button>
+        <button class="opt" data-opt="c">C</button>
+        <button class="opt" data-opt="d">D</button>
+        <button class="opt" data-opt="e">E ⌨ 自己写</button>
+      </div>
+      <ul class="opt-preview">
+        <li data-for="a">A · AI 写完的代码，看着都对，但我不敢直接交</li>
+        <li data-for="b">B · 我让 AI 干了一晚上活，第二天却不敢用</li>
+        <li data-for="c">C · AI 帮我把活干完了，可我盯着屏幕不敢点「提交」</li>
+        <li data-for="d">D · 用 AI 做完的东西，到底敢不敢直接拿去交差？</li>
+      </ul>
+      <textarea class="edit" placeholder="选 A–D 可微调，选 E 从头写…"></textarea>
+    </div>
+
+    <!-- BEAT 1: hook -->
+    <div class="block" data-kind="beat" data-label="hook"
+      data-opt-a="AI 一晚上把活干完了，可第二天我盯着结果，不敢直接拿去用。"
+      data-opt-b="不是 AI 干得慢，是它干完之后，我不敢签字。"
+      data-opt-c="最吓人的不是 AI 出错，是它看起来全对，我却没底气交出去。"
+      data-opt-d="我已经很久不自己动手了，但「敢不敢用」这关，还是只能我自己过。">
+      <div class="lab">正文 1 · 钩子</div>
+      <div class="opts">
+        <button class="opt active" data-opt="a">A</button>
+        <button class="opt" data-opt="b">B</button>
+        <button class="opt" data-opt="c">C</button>
+        <button class="opt" data-opt="d">D</button>
+        <button class="opt" data-opt="e">E ⌨ 自己写</button>
+      </div>
+      <ul class="opt-preview">
+        <li data-for="a">A · AI 一晚上把活干完了，可第二天我盯着结果，不敢直接拿去用。</li>
+        <li data-for="b">B · 不是 AI 干得慢，是它干完之后，我不敢签字。</li>
+        <li data-for="c">C · 最吓人的不是 AI 出错，是它看起来全对，我却没底气交出去。</li>
+        <li data-for="d">D · 我已经很久不自己动手了，但「敢不敢用」这关，还是只能我自己过。</li>
+      </ul>
+      <textarea class="edit" placeholder="选 A–D 可微调，选 E 从头写…"></textarea>
+    </div>
+
+    <!-- BEAT 2: tension -->
+    <div class="block" data-kind="beat" data-label="tension"
+      data-opt-a="于是我又把它从头到尾看一遍——一个晚上的活，省下的时间全花在「检查」上了。"
+      data-opt-b="结果就是：干活的是 AI，加班复核的是我。"
+      data-opt-c="你以为 AI 帮你省了时间，其实它把「负责」这件事原封不动还给了你。"
+      data-opt-d="越用 AI，我越焦虑：东西越做越多，我能担保的却越来越少。">
+      <div class="lab">正文 2 · 张力</div>
+      <div class="opts">
+        <button class="opt active" data-opt="a">A</button>
+        <button class="opt" data-opt="b">B</button>
+        <button class="opt" data-opt="c">C</button>
+        <button class="opt" data-opt="d">D</button>
+        <button class="opt" data-opt="e">E ⌨ 自己写</button>
+      </div>
+      <ul class="opt-preview">
+        <li data-for="a">A · 于是我又把它从头到尾看一遍——一个晚上的活，省下的时间全花在「检查」上了。</li>
+        <li data-for="b">B · 结果就是：干活的是 AI，加班复核的是我。</li>
+        <li data-for="c">C · 你以为 AI 帮你省了时间，其实它把「负责」这件事原封不动还给了你。</li>
+        <li data-for="d">D · 越用 AI，我越焦虑：东西越做越多，我能担保的却越来越少。</li>
+      </ul>
+      <textarea class="edit" placeholder="选 A–D 可微调，选 E 从头写…"></textarea>
+    </div>
+
+    <!-- BEAT 3: reframe -->
+    <div class="block" data-kind="beat" data-label="reframe"
+      data-opt-a="后来我想明白了：我缺的不是更强的 AI，是一层「让我敢用」的东西。"
+      data-opt-b="真正的瓶颈不在生成，在「我凭什么相信这一份结果」。"
+      data-opt-c="AI 负责把活干完，但「敢不敢交」始终是人的判断——这层不该靠肉眼硬扛。"
+      data-opt-d="问题从来不是「AI 行不行」，是「我怎么几分钟内确认它这次行」。">
+      <div class="lab">正文 3 · 转折</div>
+      <div class="opts">
+        <button class="opt active" data-opt="a">A</button>
+        <button class="opt" data-opt="b">B</button>
+        <button class="opt" data-opt="c">C</button>
+        <button class="opt" data-opt="d">D</button>
+        <button class="opt" data-opt="e">E ⌨ 自己写</button>
+      </div>
+      <ul class="opt-preview">
+        <li data-for="a">A · 后来我想明白了：我缺的不是更强的 AI，是一层「让我敢用」的东西。</li>
+        <li data-for="b">B · 真正的瓶颈不在生成，在「我凭什么相信这一份结果」。</li>
+        <li data-for="c">C · AI 负责把活干完，但「敢不敢交」始终是人的判断——这层不该靠肉眼硬扛。</li>
+        <li data-for="d">D · 问题从来不是「AI 行不行」，是「我怎么几分钟内确认它这次行」。</li>
+      </ul>
+      <textarea class="edit" placeholder="选 A–D 可微调，选 E 从头写…"></textarea>
+    </div>
+
+    <!-- BEAT 4: method -->
+    <div class="block" data-kind="beat" data-label="method"
+      data-opt-a="所以我开始让它每次交活时，顺手把「证据」摆出来：改了什么、为什么、风险在哪，几分钟看完就放心。"
+      data-opt-b="我的做法是：不看过程，只看证据——一份能让我几分钟内拍板的小结。"
+      data-opt-c="与其逐行重读，不如让结果自带一份「体检报告」，我只判断要不要签字。"
+      data-opt-d="关键动作就一个：把「我得通读一遍」换成「我看一眼证据就拍板」。">
+      <div class="lab">正文 4 · 方法</div>
+      <div class="opts">
+        <button class="opt active" data-opt="a">A</button>
+        <button class="opt" data-opt="b">B</button>
+        <button class="opt" data-opt="c">C</button>
+        <button class="opt" data-opt="d">D</button>
+        <button class="opt" data-opt="e">E ⌨ 自己写</button>
+      </div>
+      <ul class="opt-preview">
+        <li data-for="a">A · 所以我开始让它每次交活时，顺手把「证据」摆出来：改了什么、为什么、风险在哪，几分钟看完就放心。</li>
+        <li data-for="b">B · 我的做法是：不看过程，只看证据——一份能让我几分钟内拍板的小结。</li>
+        <li data-for="c">C · 与其逐行重读，不如让结果自带一份「体检报告」，我只判断要不要签字。</li>
+        <li data-for="d">D · 关键动作就一个：把「我得通读一遍」换成「我看一眼证据就拍板」。</li>
+      </ul>
+      <textarea class="edit" placeholder="选 A–D 可微调，选 E 从头写…"></textarea>
+    </div>
+
+    <!-- BEAT 5: CTA -->
+    <div class="block" data-kind="beat" data-label="cta"
+      data-opt-a="如果你也是「AI 干完活、自己却不敢用」的人，评论区告诉我你都怎么过这一关？"
+      data-opt-b="你用 AI 做完东西后，是直接交，还是要自己重检一遍？评论聊聊。"
+      data-opt-c="这套「看证据再交」的做法我整理成了流程，想要的扣 1，我发你。"
+      data-opt-d="你最不敢直接交给别人的，是 AI 做的哪一类活？评论区等你。">
+      <div class="lab">正文 5 · 收尾互动</div>
+      <div class="opts">
+        <button class="opt active" data-opt="a">A</button>
+        <button class="opt" data-opt="b">B</button>
+        <button class="opt" data-opt="c">C</button>
+        <button class="opt" data-opt="d">D</button>
+        <button class="opt" data-opt="e">E ⌨ 自己写</button>
+      </div>
+      <ul class="opt-preview">
+        <li data-for="a">A · 如果你也是「AI 干完活、自己却不敢用」的人，评论区告诉我你都怎么过这一关？</li>
+        <li data-for="b">B · 你用 AI 做完东西后，是直接交，还是要自己重检一遍？评论聊聊。</li>
+        <li data-for="c">C · 这套「看证据再交」的做法我整理成了流程，想要的扣 1，我发你。</li>
+        <li data-for="d">D · 你最不敢直接交给别人的，是 AI 做的哪一类活？评论区等你。</li>
+      </ul>
+      <textarea class="edit" placeholder="选 A–D 可微调，选 E 从头写…"></textarea>
+    </div>
+
+    <!-- HASHTAGS: multi-select (NOT ABCD_) -->
+    <div class="checkset" data-set="hashtag" data-label="标签（多选，自行裁剪）">
+      <div class="lab">标签 · 多选裁剪</div>
+      <label><input type="checkbox" value="#AI编程" checked> #AI编程</label>
+      <label><input type="checkbox" value="#AIcoding" checked> #AIcoding</label>
+      <label><input type="checkbox" value="#ClaudeCode"> #ClaudeCode</label>
+      <label><input type="checkbox" value="#Codex"> #Codex</label>
+      <label><input type="checkbox" value="#程序员" checked> #程序员</label>
+      <label><input type="checkbox" value="#效率工具"> #效率工具</label>
+      <label><input type="checkbox" value="#vibecoding"> #vibecoding</label>
+      <label><input type="checkbox" value="#独立开发"> #独立开发</label>
+      <label><input type="checkbox" value="#知识工作者"> #知识工作者</label>
+      <label><input type="checkbox" value="#AI工具" checked> #AI工具</label>
+      <label><input type="checkbox" value="#打工人"> #打工人</label>
+    </div>
+
+    <!-- PINNED COMMENT: multi-select, where the category word lives -->
+    <div class="checkset" data-set="pin" data-label="置顶评论钩子（多选，品类词放这里）">
+      <div class="lab">置顶评论 · 品类词放这层</div>
+      <label><input type="checkbox" value="我把这层叫「让你敢用的那一层」——AI 把活干完，你看完证据放心交出去。" checked> 「让你敢用的那一层」</label>
+      <label><input type="checkbox" value="英文一句话：AI does the work — you ship with confidence."> EN slogan</label>
+      <label><input type="checkbox" value="想看真实的「证据小结」长什么样的，扣个「想看」。"> 想看证据小结？</label>
+    </div>
+
+  </div>
+
+  <div class="side">
+    <div class="phone">
+      <p class="pv-title" id="pv-title"></p>
+      <p class="pv-body" id="pv-body"></p>
+      <p class="pv-tags" id="pv-tags"></p>
+    </div>
+  </div>
+</div>
+
+<div class="footbar">
+  <span class="hint">逐行选 A–D 或自己写 → 复制 → 粘回新会话出最终版</span>
+  <button id="copyBtn">📋 复制改动 → prompt</button>
+</div>
+
+<script>
+const LOCAL_PATH = "examples/rednote-editor-merge-confidence-20260522.html";
+
+// ---- option switching (ABCD_ = 5 options; E = 自己写) ----
+document.querySelectorAll('.block').forEach(block => {
+  const ta = block.querySelector('.edit');
+  const textFor = (letter) => letter === 'e' ? '' : (block.dataset['opt' + letter.toUpperCase()] || '');
+  block.querySelectorAll('.opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      block.querySelectorAll('.opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const c = btn.dataset.opt;
+      block.dataset.choice = c;
+      ta.value = textFor(c);
+      ta.style.display = 'block';
+      if (c === 'e') ta.focus();
+      renderPreview();
+    });
+  });
+  ta.addEventListener('input', renderPreview);
+});
+// default choice = A, prefill its text
+document.querySelectorAll('.block').forEach(b => {
+  b.dataset.choice = b.dataset.choice || 'a';
+  const ta = b.querySelector('.edit');
+  if (!ta.value) ta.value = b.dataset.optA || '';
+});
+
+function resolveBlock(block){
+  const choice = (block.dataset.choice || 'a').toUpperCase();
+  const ta = block.querySelector('.edit');
+  return { choice, text: (ta.value || '').trim() };
+}
+
+function renderPreview(){
+  const lines = [];
+  document.querySelectorAll('.block[data-kind="beat"]').forEach(b => {
+    const { text } = resolveBlock(b);
+    if (text) lines.push(text);
+  });
+  const titleBlock = document.querySelector('.block[data-kind="title"]');
+  const title = titleBlock ? resolveBlock(titleBlock).text : '';
+  const tags = [...document.querySelectorAll('.checkset[data-set="hashtag"] input:checked')].map(i => i.value);
+  document.getElementById('pv-title').textContent = title;
+  document.getElementById('pv-body').textContent = lines.join('\n\n');
+  document.getElementById('pv-tags').textContent = tags.join(' ');
+}
+document.querySelectorAll('.checkset input').forEach(i => i.addEventListener('change', renderPreview));
+
+// ---- copy-to-prompt (load-bearing) ----
+function buildPrompt(){
+  const out = [];
+  out.push('我在下面这个本地小红书编辑页里逐行做了取舍，请按我的决定生成可直接发布的最终文案：');
+  out.push('编辑页路径: ' + LOCAL_PATH);
+  out.push('');
+  const titleBlock = document.querySelector('.block[data-kind="title"]');
+  if (titleBlock){ const { choice, text } = resolveBlock(titleBlock); if (text) out.push('【标题】选项 ' + choice + ': ' + text); }
+  out.push('');
+  out.push('【正文逐行决定 · ABCD_ 五选一】');
+  document.querySelectorAll('.block[data-kind="beat"]').forEach((b, i) => {
+    const { choice, text } = resolveBlock(b);
+    const tag = choice === 'E' ? 'E·我自己写' : ('选项 ' + choice);
+    out.push((i + 1) + '. [' + tag + '] ' + text);
+  });
+  out.push('');
+  const tags = [...document.querySelectorAll('.checkset[data-set="hashtag"] input:checked')].map(i => i.value);
+  if (tags.length) out.push('【标签】采用: ' + tags.join(' '));
+  const pins = [...document.querySelectorAll('.checkset[data-set="pin"] input:checked')].map(i => i.value);
+  if (pins.length) out.push('【置顶评论钩子】采用: ' + pins.join(' | '));
+  out.push('');
+  out.push('要求: 串接成自然的小红书口吻, 痛点在前品类词靠后, 零黑话, 结尾留互动钩子; 输出最终版并说明你做了哪些润色。');
+  return out.join('\n');
+}
+function copyPrompt(){
+  const text = buildPrompt();
+  const done = () => { const b = document.getElementById('copyBtn'); const t = b.textContent; b.textContent = '✓ 已复制'; setTimeout(() => b.textContent = t, 1600); };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else { fallbackCopy(text, done); }
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch(e){ alert(text); }
+  document.body.removeChild(ta);
+}
+document.getElementById('copyBtn').addEventListener('click', copyPrompt);
+renderPreview();
+</script>
+</body>
+</html>
