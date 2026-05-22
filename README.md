@@ -4,31 +4,30 @@ A **user-level Claude Code skill**: generate a 小红书 (rednote / RED) post dr
 your product's locked branding, then render it as a self-contained interactive HTML editor
 where you curate the copy line-by-line.
 
-```
-   branding memory ──► draft (ABCD_ /line) ──► interactive HTML editor
-        │                                              │
-   locked pitch                              [A][B][C][D][E ⌨ 自己写]
-   wedge / voice                              multi-checkbox tags/pins
-        │                                              │
-        └──────────────► talk-html report  ◄──── [📋 Copy → prompt + local path]
-                              │                        │
-                         open both pages ──────────────┘
-                                                   paste back → new draft
-```
+![edit-rednote — phone preview beside the line-by-line editor](assets/hero-a.png)
+
+## Demo
+
+A real run of the editor: pick A/B/C/D or write your own per line, watch the live phone
+preview update, then hit Copy.
+
+![edit-rednote editor demo](assets/demo.gif)
 
 ## The ABCD_ decision model
 
 Every single-choice decision (each body beat **and** the title) is a fixed **5-option** control:
 
+![A B C D E — five options per decision, A selected](assets/hero-b.png)
+
 | Option | Meaning |
 |--------|---------|
 | **A** | recommended / primary phrasing (ships if you do nothing) |
-| **B / C / D** | three *genuinely different* takes — different angle, not reworded twins |
+| **B / C / D** | three *genuinely different* phrasings — different angle, not reworded twins |
 | **E (`_`)** | ⌨ 自己写 — empty box for your own line |
 
 Picking A–D loads that text into an editable box (pick-then-tweak); E starts blank. Hashtags
 and pinned-comment hooks stay multi-select checkbox trim-lists — they are not pick-one
-decisions, so ABCD_ deliberately does not apply there.
+decisions, so the ABCD_ rule deliberately does not apply there.
 
 ## Install (user-level)
 
@@ -48,8 +47,10 @@ a fresh session to get the串接润色 final post.
 ## Contents
 
 - `SKILL.md` — the skill (frontmatter + workflow).
-- `references/editor-pattern.md` — load-bearing per-line widget + copy-to-prompt mechanics.
+- `references/editor-pattern.md` — the per-line widget + copy-to-prompt mechanics.
+- `index.html` — a standalone landing page (open it in a browser, or serve via GitHub Pages).
 - `examples/rednote-editor-merge-confidence-20260522.html` — a generated **snapshot**: a real
-  ABCD_ editor for a merge-confidence-layer post. Open it in a browser to see the 5-option
-  control, the live phone preview, and the Copy button in action.
+  ABCD_ editor for a merge-confidence post. Open it to see the 5-option control, the live
+  phone preview, and the Copy button in action.
+- `assets/` — `demo.gif`, `hero-a.png`, `hero-b.png`.
 - `edit-rednote.skill` — packaged bundle.

@@ -17,19 +17,13 @@ description: >-
 
 # edit-rednote
 
-ASCII map of what this skill produces:
-
-```
-   branding memory ──► draft (ABCD_ /line) ──► interactive HTML editor
-        │                                              │
-   locked pitch                              [A][B][C][D][E ⌨ 自己写]
-   wedge / voice                              multi-checkbox tags/pins
-        │                                              │
-        └──────────────► talk-html report  ◄──── [📋 Copy → prompt + local path]
-                              │                        │
-                         open both pages ──────────────┘
-                                                   paste back → new draft
-```
+What this skill produces, end to end: it reads the repo's locked branding (pitch, wedge,
+voice), drafts the post with an **ABCD_ = 5-option** decision per line (A recommended; B/C/D
+alternative phrasings; E = 自己写), and renders a self-contained interactive HTML editor. In
+the editor the founder picks A–D (and tweaks) or writes their own per line, multi-selects
+titles/hashtags/pinned comments, watches a live phone preview, then hits **Copy** to bundle
+every decision plus the page's local path into a paste-ready prompt. A short `/talk-html`
+report opens alongside it. Pasting the prompt into a fresh session yields the串接润色 final.
 
 ## Why this exists
 

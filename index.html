@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>edit-rednote · 逐行编辑你的小红书文案</title>
+<meta name="description" content="A user-level Claude Code skill: draft a 小红书 post from your locked branding, then curate it line-by-line with an ABCD_ 5-option editor.">
+<style>
+  :root{--bg:#fff8f6;--coral:#ff2741;--coral2:#ff6b6b;--ink:#1a1a1a;--mut:#7a7270;--line:#f3ddd8;--card:#fff;}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB",Segoe UI,sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.6;}
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px;}
+  header{padding:64px 0 28px;text-align:center;}
+  .badge{display:inline-block;font-size:13px;color:var(--coral);background:#fff0ed;border:1px solid var(--line);
+         padding:5px 14px;border-radius:999px;margin-bottom:18px;}
+  h1{font-size:42px;line-height:1.15;margin:0 0 14px;letter-spacing:-.01em;}
+  h1 .accent{color:var(--coral);}
+  .sub{font-size:18px;color:var(--mut);max-width:640px;margin:0 auto 26px;}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .btn{display:inline-block;text-decoration:none;font-weight:600;font-size:15px;border-radius:12px;padding:12px 24px;}
+  .btn.primary{background:var(--coral);color:#fff;}
+  .btn.ghost{background:#fff;color:var(--coral);border:1px solid var(--coral2);}
+  .hero-img{margin:40px auto 0;display:block;max-width:100%;border-radius:18px;
+            box-shadow:0 24px 60px rgba(255,39,65,.12);border:1px solid var(--line);}
+  section{padding:54px 0;border-top:1px solid var(--line);}
+  h2{font-size:28px;margin:0 0 10px;}
+  .lead{color:var(--mut);font-size:17px;max-width:680px;margin:0 0 26px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;}
+  .card .k{font-size:22px;font-weight:700;color:var(--coral);margin-bottom:6px;}
+  .card .d{font-size:15px;color:var(--mut);}
+  .demo-img,.concept-img{display:block;max-width:100%;border-radius:16px;border:1px solid var(--line);
+            box-shadow:0 16px 40px rgba(255,39,65,.10);margin:8px 0 0;}
+  table{width:100%;border-collapse:collapse;margin-top:20px;background:var(--card);
+        border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);font-size:15px;}
+  th{background:#fff0ed;color:var(--coral);}
+  tr:last-child td{border-bottom:none;}
+  code{background:#fff0ed;color:#c11833;padding:2px 7px;border-radius:6px;font-size:14px;}
+  pre{background:#2b1a18;color:#ffe9e4;padding:16px 18px;border-radius:12px;overflow:auto;font-size:14px;}
+  .twocol{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;}
+  @media(max-width:760px){.twocol{grid-template-columns:1fr}h1{font-size:32px}}
+  footer{padding:40px 0 64px;text-align:center;color:var(--mut);font-size:14px;border-top:1px solid var(--line);}
+  footer a{color:var(--coral);text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="badge">User-level Claude Code skill</span>
+    <h1>逐行编辑你的<span class="accent">小红书</span>文案</h1>
+    <p class="sub">从你锁定的品牌叙事起草一篇 RED 笔记，然后用一个交互式编辑器逐行取舍——每个决定都是 <strong>ABCD_ 五选一</strong>。改完一键复制，粘回新会话出最终版。</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/LiuShiyuMath/edit-rednote">View on GitHub</a>
+      <a class="btn ghost" href="examples/rednote-editor-merge-confidence-20260522.html">打开示例编辑器</a>
+    </div>
+    <img class="hero-img" src="assets/hero-a.png" alt="手机预览与逐行编辑器并排">
+  </header>
+
+  <section id="demo">
+    <h2>看它怎么跑</h2>
+    <p class="lead">真实一次编辑：逐行选 A/B/C/D 或自己写，左侧手机预览实时更新，最后点复制。</p>
+    <img class="demo-img" src="assets/demo.gif" alt="edit-rednote 编辑器演示">
+  </section>
+
+  <section id="abcd">
+    <div class="twocol">
+      <div>
+        <h2>ABCD_ 五选一</h2>
+        <p class="lead">每个单选决定（每个正文 beat 和标题）都是固定的 5 个选项。让你有得选，而不是一版定生死。</p>
+        <table>
+          <tr><th>选项</th><th>含义</th></tr>
+          <tr><td><strong>A</strong></td><td>推荐 / 主版本（什么都不动就发它）</td></tr>
+          <tr><td><strong>B / C / D</strong></td><td>三种<em>真正不同</em>的角度，不是换词的双胞胎</td></tr>
+          <tr><td><strong>E（<code>_</code>）</strong></td><td>⌨ 自己写——留给你自己的一行</td></tr>
+        </table>
+      </div>
+      <img class="concept-img" src="assets/hero-b.png" alt="A B C D E 五个选项，A 选中">
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>三步用起来</h2>
+    <div class="grid">
+      <div class="card"><div class="k">1 · 起草</div><div class="d">在带有品牌记忆的 repo 里说 <code>/edit-rednote</code> / 写条小红书。技能读你的语气规则，逐行给出 ABCD_ 选项。</div></div>
+      <div class="card"><div class="k">2 · 取舍</div><div class="d">在编辑器里逐行选 A–D（可微调）或 E 自己写，多选标题 / 标签 / 置顶评论，看实时手机预览。</div></div>
+      <div class="card"><div class="k">3 · 出稿</div><div class="d">点「复制改动 → prompt」，把全部决定 + 页面本地路径打包，粘回新会话出串接润色的最终版。</div></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>安装（用户级）</h2>
+    <pre>git clone https://github.com/LiuShiyuMath/edit-rednote.git ~/.claude/skills/edit-rednote</pre>
+    <p class="lead">或通过你的 Claude Code 技能安装器导入打包好的 <code>edit-rednote.skill</code>。</p>
+  </section>
+
+  <footer>
+    edit-rednote · <a href="https://github.com/LiuShiyuMath/edit-rednote">github.com/LiuShiyuMath/edit-rednote</a><br>
+    A Claude Code skill for the 小红书 funnel.
+  </footer>
+
+</div>
+</body>
+</html>
