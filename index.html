@@ -1,107 +1,186 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>edit-rednote · 逐行编辑你的小红书文案</title>
-<meta name="description" content="A user-level Claude Code skill: draft a 小红书 post from your locked branding, then curate it line-by-line with an ABCD_ 5-option editor.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>edit-rednote · 逐行可选的小红书文案编辑器</title>
 <style>
-  :root{--bg:#fff8f6;--coral:#ff2741;--coral2:#ff6b6b;--ink:#1a1a1a;--mut:#7a7270;--line:#f3ddd8;--card:#fff;}
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB",Segoe UI,sans-serif;
-       background:var(--bg);color:var(--ink);line-height:1.6;}
-  .wrap{max-width:980px;margin:0 auto;padding:0 22px;}
-  header{padding:64px 0 28px;text-align:center;}
-  .badge{display:inline-block;font-size:13px;color:var(--coral);background:#fff0ed;border:1px solid var(--line);
-         padding:5px 14px;border-radius:999px;margin-bottom:18px;}
-  h1{font-size:42px;line-height:1.15;margin:0 0 14px;letter-spacing:-.01em;}
-  h1 .accent{color:var(--coral);}
-  .sub{font-size:18px;color:var(--mut);max-width:640px;margin:0 auto 26px;}
-  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
-  .btn{display:inline-block;text-decoration:none;font-weight:600;font-size:15px;border-radius:12px;padding:12px 24px;}
-  .btn.primary{background:var(--coral);color:#fff;}
-  .btn.ghost{background:#fff;color:var(--coral);border:1px solid var(--coral2);}
-  .hero-img{margin:40px auto 0;display:block;max-width:100%;border-radius:18px;
-            box-shadow:0 24px 60px rgba(255,39,65,.12);border:1px solid var(--line);}
-  section{padding:54px 0;border-top:1px solid var(--line);}
-  h2{font-size:28px;margin:0 0 10px;}
-  .lead{color:var(--mut);font-size:17px;max-width:680px;margin:0 0 26px;}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;}
-  .card .k{font-size:22px;font-weight:700;color:var(--coral);margin-bottom:6px;}
-  .card .d{font-size:15px;color:var(--mut);}
-  .demo-img,.concept-img{display:block;max-width:100%;border-radius:16px;border:1px solid var(--line);
-            box-shadow:0 16px 40px rgba(255,39,65,.10);margin:8px 0 0;}
-  table{width:100%;border-collapse:collapse;margin-top:20px;background:var(--card);
-        border:1px solid var(--line);border-radius:14px;overflow:hidden;}
-  th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);font-size:15px;}
-  th{background:#fff0ed;color:var(--coral);}
-  tr:last-child td{border-bottom:none;}
-  code{background:#fff0ed;color:#c11833;padding:2px 7px;border-radius:6px;font-size:14px;}
-  pre{background:#2b1a18;color:#ffe9e4;padding:16px 18px;border-radius:12px;overflow:auto;font-size:14px;}
-  .twocol{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;}
-  @media(max-width:760px){.twocol{grid-template-columns:1fr}h1{font-size:32px}}
-  footer{padding:40px 0 64px;text-align:center;color:var(--mut);font-size:14px;border-top:1px solid var(--line);}
-  footer a{color:var(--coral);text-decoration:none;}
+  :root{
+    --coral:#ff2e4d; --coral-soft:#ff5a72; --ink:#1b1b1f; --muted:#6b6b76;
+    --bg:#fff5f6; --card:#ffffff; --line:#ffd9df; --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Roboto,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  /* hero */
+  header{
+    background:linear-gradient(160deg,#fff7f8 0%,#ffe9ec 60%,#ffd9df 100%);
+    padding:72px 0 56px;border-bottom:1px solid var(--line);
+  }
+  .pill{
+    display:inline-block;font-size:13px;font-weight:600;color:var(--coral);
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:5px 14px;margin-bottom:20px;letter-spacing:.02em;
+  }
+  h1{font-size:46px;line-height:1.18;font-weight:800;letter-spacing:-.02em;max-width:18ch}
+  h1 .accent{color:var(--coral)}
+  .sub{font-size:19px;color:var(--muted);margin-top:18px;max-width:46ch}
+  .cmd{
+    display:inline-flex;gap:10px;align-items:center;margin-top:28px;
+    background:var(--ink);color:#fff;border-radius:12px;padding:13px 20px;
+    font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:15px;
+  }
+  .cmd b{color:var(--coral-soft);font-weight:600}
+  /* flow strip */
+  .flow{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px;align-items:center}
+  .flow .step{
+    background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:8px 14px;font-size:14px;font-weight:600;color:var(--ink);
+  }
+  .flow .arrow{color:var(--coral);font-weight:700}
+  .flow .step small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  /* sections */
+  section{padding:60px 0}
+  h2{font-size:30px;font-weight:800;letter-spacing:-.01em;margin-bottom:8px}
+  .lead{color:var(--muted);font-size:17px;max-width:60ch;margin-bottom:30px}
+  /* shot */
+  figure{margin:0}
+  .shot{
+    border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);
+    box-shadow:0 24px 60px -28px rgba(255,46,77,.45);background:#fff;
+  }
+  .shot img{display:block;width:100%;height:auto}
+  figcaption{color:var(--muted);font-size:14px;margin-top:14px;text-align:center}
+  /* cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px;
+  }
+  .card .n{
+    display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;
+    border-radius:9px;background:var(--coral);color:#fff;font-weight:700;font-size:15px;
+    margin-bottom:12px;
+  }
+  .card h3{font-size:18px;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:15px}
+  /* rules */
+  .rules{list-style:none;display:grid;gap:12px}
+  .rules li{
+    background:#fff;border-left:3px solid var(--coral);border-radius:0 12px 12px 0;
+    padding:14px 18px;font-size:15px;
+  }
+  .rules li b{color:var(--coral)}
+  /* split */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+  @media(max-width:760px){.split{grid-template-columns:1fr}h1{font-size:34px}}
+  footer{
+    border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px;
+    text-align:center;
+  }
+  code{
+    font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:.9em;
+    background:#fff0f2;color:var(--coral);padding:2px 6px;border-radius:6px;
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <header>
-    <span class="badge">User-level Claude Code skill</span>
-    <h1>逐行编辑你的<span class="accent">小红书</span>文案</h1>
-    <p class="sub">从你锁定的品牌叙事起草一篇 RED 笔记，然后用一个交互式编辑器逐行取舍——每个决定都是 <strong>ABCD_ 五选一</strong>。改完一键复制，粘回新会话出最终版。</p>
-    <div class="cta">
-      <a class="btn primary" href="https://github.com/LiuShiyuMath/edit-rednote">View on GitHub</a>
-      <a class="btn ghost" href="examples/rednote-editor-merge-confidence-20260522.html">打开示例编辑器</a>
+<header>
+  <div class="wrap">
+    <span class="pill">Claude Code skill · /edit-rednote</span>
+    <h1>逐行可选的<span class="accent">小红书文案</span>编辑器</h1>
+    <p class="sub">给任何用 Claude Code 做小红书营销的人。不再是一版「要么用要么扔」的草稿——
+      每一行都能挑 A·B·C·D 或自己写，左边手机实时预览，一键把所有改动打包成 prompt，回贴新会话就出最终版。</p>
+    <div class="cmd"><span>›</span><span><b>/edit-rednote</b> · 写条小红书 · 改改这版文案</span></div>
+
+    <div class="flow">
+      <span class="step">读品牌资产<small>brand assets</small></span>
+      <span class="arrow">→</span>
+      <span class="step">逐行 5 选一<small>ABCD_ per line</small></span>
+      <span class="arrow">→</span>
+      <span class="step">点选 / 自己写<small>curate + preview</small></span>
+      <span class="arrow">→</span>
+      <span class="step">复制 → prompt<small>+ 本地路径</small></span>
+      <span class="arrow">→</span>
+      <span class="step">串接润色出最终版<small>fresh session</small></span>
     </div>
-    <img class="hero-img" src="assets/hero-a.png" alt="手机预览与逐行编辑器并排">
-  </header>
+  </div>
+</header>
 
-  <section id="demo">
-    <h2>看它怎么跑</h2>
-    <p class="lead">真实一次编辑：逐行选 A/B/C/D 或自己写，左侧手机预览实时更新，最后点复制。</p>
-    <img class="demo-img" src="assets/demo.gif" alt="edit-rednote 编辑器演示">
-  </section>
+<section>
+  <div class="wrap">
+    <h2>编辑器长这样</h2>
+    <p class="lead">左侧手机预览随选择实时变化；右侧每个 beat 一组
+      <code>[A][B][C][D][E ⌨]</code> 分段控件，标题、话题标签、置顶评论钩子是多选。</p>
+    <figure>
+      <div class="shot"><img src="assets/editor-screenshot.png"
+        alt="edit-rednote 交互编辑器——左侧小红书手机预览，右侧逐行 ABCD_ 选项控件"></div>
+      <figcaption>真实产物：自包含单文件 HTML，无需构建，鼠标点几下一分钟搞定一条文案。</figcaption>
+    </figure>
+  </div>
+</section>
 
-  <section id="abcd">
-    <div class="twocol">
-      <div>
-        <h2>ABCD_ 五选一</h2>
-        <p class="lead">每个单选决定（每个正文 beat 和标题）都是固定的 5 个选项。让你有得选，而不是一版定生死。</p>
-        <table>
-          <tr><th>选项</th><th>含义</th></tr>
-          <tr><td><strong>A</strong></td><td>推荐 / 主版本（什么都不动就发它）</td></tr>
-          <tr><td><strong>B / C / D</strong></td><td>三种<em>真正不同</em>的角度，不是换词的双胞胎</td></tr>
-          <tr><td><strong>E（<code>_</code>）</strong></td><td>⌨ 自己写——留给你自己的一行</td></tr>
-        </table>
-      </div>
-      <img class="concept-img" src="assets/hero-b.png" alt="A B C D E 五个选项，A 选中">
+<section style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap split">
+    <div>
+      <h2>一键打包成 prompt</h2>
+      <p class="lead">点 <b style="color:var(--coral)">复制改动 → prompt</b>，页面会遍历 DOM，
+        读出每行选中的选项（或你自己写的文字）和所有勾选的标签，写出一段结构化 prompt——
+        <b>连这个页面的本地绝对路径一起带上</b>。回贴进新会话，立刻串接润色出可发布的最终版。</p>
+      <ul class="rules" style="margin-top:8px">
+        <li>HTML 是交付物，<b>「这个 loop」才是重点</b></li>
+        <li>每次运行都是新日期文件，<b>不覆盖</b>你正在改的旧版</li>
+      </ul>
     </div>
-  </section>
+    <figure>
+      <div class="shot"><img src="assets/copy-to-prompt.png"
+        alt="打包好的 prompt 回贴进新的 Claude 会话——逐行决定 + 编辑器本地路径"></div>
+      <figcaption>把改动 + 本地路径回贴新会话。</figcaption>
+    </figure>
+  </div>
+</section>
 
-  <section id="how">
-    <h2>三步用起来</h2>
+<section>
+  <div class="wrap">
+    <h2>四步流程</h2>
+    <p class="lead">定位永远不凭空发明——先读你仓库里已有的品牌资产；没有就先用官方插件定调，再起草。</p>
     <div class="grid">
-      <div class="card"><div class="k">1 · 起草</div><div class="d">在带有品牌记忆的 repo 里说 <code>/edit-rednote</code> / 写条小红书。技能读你的语气规则，逐行给出 ABCD_ 选项。</div></div>
-      <div class="card"><div class="k">2 · 取舍</div><div class="d">在编辑器里逐行选 A–D（可微调）或 E 自己写，多选标题 / 标签 / 置顶评论，看实时手机预览。</div></div>
-      <div class="card"><div class="k">3 · 出稿</div><div class="d">点「复制改动 → prompt」，把全部决定 + 页面本地路径打包，粘回新会话出串接润色的最终版。</div></div>
+      <div class="card"><span class="n">1</span><h3>载入品牌资产</h3>
+        <p>读仓库里的品牌指南 / <code>CLAUDE.md</code> / 营销记忆里的定位句、嗓音与禁用语。<b>没有现成品牌资产？</b>先跑官方 <code>/marketing:brand-review</code> 与 <code>/marketing:draft-content</code>（频道选社交）定调。</p></div>
+      <div class="card"><span class="n">2</span><h3>逐行给选项</h3>
+        <p>每个正文 beat 与标题 = 固定 ABCD_ 五选一：A 推荐，B/C/D 真正不同的角度，E = ⌨ 自己写。</p></div>
+      <div class="card"><span class="n">3</span><h3>渲染交互编辑器</h3>
+        <p>单文件 vanilla JS + 内联 CSS，小红书珊瑚色调，手机预览 + 编辑列 + 置顶复制键。</p></div>
+      <div class="card"><span class="n">4</span><h3>报告并打开</h3>
+        <p>附一页 <code>/talk-html</code> 说明，与编辑器一起弹出。</p></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="install">
-    <h2>安装（用户级）</h2>
-    <pre>git clone https://github.com/LiuShiyuMath/edit-rednote.git ~/.claude/skills/edit-rednote</pre>
-    <p class="lead">或通过你的 Claude Code 技能安装器导入打包好的 <code>edit-rednote.skill</code>。</p>
-  </section>
+<section style="background:#fff;border-top:1px solid var(--line)">
+  <div class="wrap">
+    <h2>每一行都守的品牌嗓音</h2>
+    <ul class="rules">
+      <li><b>痛点在前，品类词靠后</b> —— 先写真实痛感，品牌 / 品类词只在后段或置顶评论出现。</li>
+      <li><b>正文零黑话</b> —— 你自己的内部术语 / 产品黑话不进可见正文，用大白话。</li>
+      <li><b>零灌水，逼决策</b> —— 短句、具体、钩子要狠。</li>
+      <li><b>结尾落在结果 + 互动</b> —— 落在结果并引导评论；漏斗的 lead 来自评论区。</li>
+      <li><b>绝不过度承诺</b> —— 不超出你品牌资产里写实的范围，无假数据、无凭空英雄数字。</li>
+    </ul>
+  </div>
+</section>
 
-  <footer>
-    edit-rednote · <a href="https://github.com/LiuShiyuMath/edit-rednote">github.com/LiuShiyuMath/edit-rednote</a><br>
-    A Claude Code skill for the 小红书 funnel.
-  </footer>
+<footer>
+  <div class="wrap">
+    edit-rednote · Claude Code skill ·
+    内容 + UI，主观设计，无量化评测 harness · 见 <code>SKILL.md</code> 与 <code>README.md</code>
+  </div>
+</footer>
 
-</div>
 </body>
 </html>

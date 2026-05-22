@@ -1,56 +1,91 @@
 # edit-rednote
 
-A **user-level Claude Code skill**: generate a 小红书 (rednote / RED) post draft grounded in
-your product's locked branding, then render it as a self-contained interactive HTML editor
-where you curate the copy line-by-line.
-
-![edit-rednote — phone preview beside the line-by-line editor](assets/hero-a.png)
-
-## Demo
-
-A real run of the editor: pick A/B/C/D or write your own per line, watch the live phone
-preview update, then hit Copy.
-
-![edit-rednote editor demo](assets/demo.gif)
-
-## The ABCD_ decision model
-
-Every single-choice decision (each body beat **and** the title) is a fixed **5-option** control:
-
-![A B C D E — five options per decision, A selected](assets/hero-b.png)
-
-| Option | Meaning |
-|--------|---------|
-| **A** | recommended / primary phrasing (ships if you do nothing) |
-| **B / C / D** | three *genuinely different* phrasings — different angle, not reworded twins |
-| **E (`_`)** | ⌨ 自己写 — empty box for your own line |
-
-Picking A–D loads that text into an editable box (pick-then-tweak); E starts blank. Hashtags
-and pinned-comment hooks stay multi-select checkbox trim-lists — they are not pick-one
-decisions, so the ABCD_ rule deliberately does not apply there.
-
-## Install (user-level)
-
-```bash
-git clone https://github.com/LiuShiyuMath/edit-rednote.git ~/.claude/skills/edit-rednote
+```
+  brand            draft               curate                 copy            paste
+ (assets)   →   ABCD_ 5-option   →   click A–D / 自己写   →   📋 → prompt   →   串接润色
+  voice          per line             live phone preview      + local path     final post
+   │                                                                              │
+   └──────────────────────────  the loop is the point  ────────────────────────┘
 ```
 
-Or install the packaged bundle `edit-rednote.skill` via your Claude Code skill installer.
+A tool for **anyone using Claude Code to do 小红书 marketing**. Generate a 小红书 (rednote /
+RED) post draft grounded in your repo's **own brand assets** (or, if there are none, the
+official marketing plugin), then render it as a self-contained interactive HTML page where you
+curate the copy **line by line**. Every beat offers a 5-option decision
+(`A · B · C · D · E=自己写`); titles, hashtags, and pinned-comment hooks are multi-select. A
+live phone preview tracks every choice, and one **Copy** button bundles all the edits *plus the
+page's own local path* into a paste-ready prompt for a fresh Claude session.
 
-## Use
+The HTML is the deliverable; **the loop is the point**. A single take-it-or-leave-it draft is
+the wrong unit for rednote copy — you have taste but can't author from scratch fast. So this
+skill never ships one fixed post. It ships a **curation surface**.
 
-In a repo whose `CLAUDE.md` / `memory/` holds your locked branding, say `/edit-rednote`,
-`写条小红书`, or `做一版小红书`. The skill loads your voice rules, drafts ABCD_ options per
-line, and opens an interactive editor. Curate → hit **Copy** → paste the bundled prompt into
-a fresh session to get the串接润色 final post.
+## What it looks like
 
-## Contents
+The interactive editor — phone preview on the left, per-line `[A][B][C][D][E ⌨]` controls on
+the right, sticky **复制改动 → prompt** button at the bottom:
 
-- `SKILL.md` — the skill (frontmatter + workflow).
-- `references/editor-pattern.md` — the per-line widget + copy-to-prompt mechanics.
-- `index.html` — a standalone landing page (open it in a browser, or serve via GitHub Pages).
-- `examples/rednote-editor-merge-confidence-20260522.html` — a generated **snapshot**: a real
-  ABCD_ editor for a merge-confidence post. Open it to see the 5-option control, the live
-  phone preview, and the Copy button in action.
-- `assets/` — `demo.gif`, `hero-a.png`, `hero-b.png`.
-- `edit-rednote.skill` — packaged bundle.
+![The edit-rednote interactive editor — live 小红书 phone preview beside per-line ABCD_ option controls](assets/editor-screenshot.png)
+
+Hit **复制改动 → prompt** and the page walks the DOM, reads every line's chosen option (or your
+own text) and all checked hashtags, and writes a structured prompt — *including the page's
+absolute local path* — to your clipboard. Paste it into a fresh session for the 串接润色 final:
+
+![The bundled prompt pasted into a fresh Claude session — line-by-line decisions plus the editor's local path](assets/copy-to-prompt.png)
+
+## Usage
+
+```
+/edit-rednote            # draft + render the editor for a new rednote post
+写条小红书 / 做一版小红书   # natural-language triggers
+改改这版文案               # iterate when you're not happy with a single draft
+```
+
+Prefer this over plain `/draft-content` when the output is a rednote post **and** you want to
+curate per-line rather than receive one fixed block of text.
+
+## How it works
+
+1. **Load brand assets** — reads whatever branding the repo already has (a brand/voice/style
+   guide, `CLAUDE.md` / `AGENTS.md`, or a marketing-memory folder) for positioning, terms, and
+   voice. **No branding in the repo?** Falls back to the official knowledge-work **marketing
+   plugin** — `/marketing:brand-review` to define the voice and `/marketing:draft-content`
+   (channel = social / 小红书) for structure. Positioning is never invented.
+2. **Draft with options per line** — each body beat and each title carries a fixed
+   **ABCD_ = 5-option** decision: **A** = recommended, **B/C/D** = genuinely different angles
+   (not reworded twins), **E = ⌨ 自己写** = blank box. Hashtags and pinned-comment hooks are
+   multi-checkbox sets.
+3. **Render the interactive HTML editor** — one self-contained file (vanilla JS, inline CSS),
+   rednote-flavored coral aesthetic, mobile preview + editor columns, sticky Copy button.
+   Saved to `$CLAUDE_JOB_DIR` or `memory/marketing/` as
+   `rednote-editor-<topic>-<YYYYMMDD>.html`.
+4. **Report and open** — a short `/talk-html` one-pager opens alongside the editor.
+
+## Brand-voice rules honored in every line
+
+1. **痛点在前，品类词靠后** — lead with the felt pain, not the brand or category name. The
+   category term only appears late, or in a pinned comment.
+2. **零黑话 in the body** — keep your own internal jargon out of the visible post; plain
+   language only.
+3. **零灌水, force decision** — short, concrete lines; a sharp hook.
+4. **结尾落在结果 + 互动** — end on the outcome and a comment invitation; the funnel's leads
+   come from the comment section.
+5. **Never overclaim** beyond what your brand assets state as true (no fake metrics, no
+   invented hero numbers).
+
+## Files
+
+| Path | What |
+|------|------|
+| `SKILL.md` | The skill definition (frontmatter trigger + the 4-step procedure). |
+| `references/editor-pattern.md` | Load-bearing JS for state-walking + clipboard copy. |
+| `assets/editor-screenshot.png` | Showcase: the rendered editor. |
+| `assets/copy-to-prompt.png` | Showcase: the bundled prompt in a fresh session. |
+| `index.html` | Self-contained landing page for the skill (served via GitHub Pages). |
+
+## Notes
+
+- Content + UI; subjective by design — no quantitative eval harness.
+- Re-runnable: each run is a fresh dated file; never overwrites an editor you may still be
+  curating.
+- Clipboard has a `document.execCommand('copy')` fallback for `file://` contexts.

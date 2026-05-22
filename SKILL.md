@@ -1,9 +1,10 @@
 ---
 name: edit-rednote
 description: >-
-  Generate a 小红书 (rednote / RED) post draft grounded in this product's locked
-  branding, then render it as a self-contained interactive HTML editing page where
-  the founder curates the copy line-by-line — every line has Accept / Edit / 自己写
+  Generate a 小红书 (rednote / RED) post draft grounded in the repo's own brand
+  assets (or, if none, the official marketing plugin), then render it as a
+  self-contained interactive HTML editing page where the user curates the copy
+  line-by-line — every line has Accept / Edit / 自己写
   (type-your-own) controls, multi-checkbox option sets for titles and hashtags, and
   a Copy button that bundles all the edits PLUS the page's local file path into a
   paste-ready prompt for a fresh Claude session. Use this skill whenever the user
@@ -11,16 +12,18 @@ description: >-
   "/edit-rednote", "做一版小红书", "改改这版文案", "give me rednote options", or is
   iterating on marketing copy for the 小红书 funnel and is NOT satisfied with a
   single take-it-or-leave-it draft. Prefer this over plain /draft-content when the
-  output is a rednote post AND the founder wants to curate per-line rather than
+  output is a rednote post AND the user wants to curate per-line rather than
   receive one fixed block of text.
 ---
 
 # edit-rednote
 
-What this skill produces, end to end: it reads the repo's locked branding (pitch, wedge,
-voice), drafts the post with an **ABCD_ = 5-option** decision per line (A recommended; B/C/D
-alternative phrasings; E = 自己写), and renders a self-contained interactive HTML editor. In
-the editor the founder picks A–D (and tweaks) or writes their own per line, multi-selects
+A tool for anyone using Claude Code to do 小红书 marketing. What it produces, end to end: it
+reads the repo's own brand assets (voice, positioning, terms — or the official marketing
+plugin if there are none), drafts the post with an **ABCD_ = 5-option** decision per line
+(A recommended; B/C/D alternative phrasings; E = 自己写), and renders a self-contained
+interactive HTML editor. In the editor the user picks A–D (and tweaks) or writes their own
+per line, multi-selects
 titles/hashtags/pinned comments, watches a live phone preview, then hits **Copy** to bundle
 every decision plus the page's local path into a paste-ready prompt. A short `/talk-html`
 report opens alongside it. Pasting the prompt into a fresh session yields the串接润色 final.
@@ -35,26 +38,37 @@ phrasings, an accept toggle, an inline edit box, and a "write my own" box. The f
 clicks through in a minute, hits Copy, and pastes a structured prompt back into a fresh
 session to get the串接润色 final. The HTML is the deliverable; the loop is the point.
 
-## Step 1 — Load the locked branding (do NOT invent positioning)
+## Step 1 — Load the brand assets (do NOT invent positioning)
 
-Read these from the current repo before drafting. They are the source of voice and claims:
+Before drafting, read whatever branding the current repo already has — it is the source of
+voice and claims. Look for, in priority order:
 
-- `CLAUDE.md` (this repo) — 对外定位句, 30 秒口播 pitch, wedge, terms.
-- `memory/projects/merge-confidence-layer.md` — the locked one-liner, the 30s spoken
-  pitch (痛点在前/品类词靠后), the 11-item PR Pack, 排除范围.
+- A brand / voice / style guide (`brand*.md`, `voice*.md`, `messaging*.md`, `STYLE*.md`).
+- `CLAUDE.md` / `AGENTS.md` in the repo — positioning lines, product terms, tone preferences.
+- Any marketing memory the project keeps (e.g. `memory/marketing/`, `docs/marketing/`).
 
-Hard brand-voice rules to honor in every line you draft:
+**If the repo has no usable branding asset**, do NOT invent positioning. Fall back to the
+official Claude Code knowledge-work **marketing plugin** to establish voice first:
 
-1. **痛点在前，品类词靠后.** Lead with the felt pain ("差点直接 merge", "reviewer 一天就没了"),
-   not with "merge-confidence layer". The category term only appears late, or in a pinned
-   comment — never in the hook.
-2. **零黑话 in the body.** No merge-confidence layer / PR Pack / on-call loop as jargon in
-   the visible post. Plain language.
+- Run `/marketing:brand-review` to capture/define the brand voice, style, and messaging
+  pillars (and to screen later drafts for off-voice lines and unsubstantiated claims).
+- Follow `/marketing:draft-content` with channel = social / 小红书 for the post structure.
+
+Tell the user which source you used (existing asset vs. plugin fallback) so they know where
+the voice came from.
+
+Hard brand-voice rules to honor in every line you draft (these are channel rules for 小红书,
+independent of any one product):
+
+1. **痛点在前，品类词靠后.** Lead with the felt pain, not with the brand or category name.
+   The brand / category term only appears late, or in a pinned comment — never in the hook.
+2. **零黑话 in the body.** Keep the project's own internal jargon out of the visible post.
+   Plain language only.
 3. **零灌水, force decision.** Short lines, concrete, no filler. Rednote rewards a sharp hook.
 4. **结尾落在结果 + 互动.** End on the outcome and an invitation to comment — the funnel's
    leads come from the comment section.
-5. Never overclaim beyond the locked memory (no fake metrics, no "30 PR/day" hero number —
-   that's explicitly excluded).
+5. Never overclaim beyond what the brand assets state as true (no fake metrics, no invented
+   hero numbers).
 
 If the user gave you a draft in-conversation (e.g. a rough rednote they wrote), treat it as
 the seed and generate alternatives around their phrasing — don't discard their金句.
